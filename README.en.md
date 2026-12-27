@@ -1,8 +1,6 @@
-<p align="center"><img src="extension/icon128.png" width="68" alt="PocketView icon"></p>
-
 <h1 align="center">PocketView · 随看</h1>
 
-<p align="center">Keep a Douyin or Bilibili video above your work in a resizable Edge window.<br>Collapse it to a floating button to pause and mute the tab.</p>
+<p align="center">Watch Douyin or Bilibili in a floating Edge window. Collapse it to pause and mute the tab.</p>
 
 <p align="center">
   <a href="https://github.com/shark6myx/PocketView/releases/download/v0.4.1/PocketView-0.4.1.exe"><strong>Download for Windows · v0.4.1</strong></a> ·
@@ -11,12 +9,12 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/portrait.png"><img src="docs/images/portrait.png" width="22%" alt="Portrait player with the top controls visible"></a>
-  &nbsp;
-  <a href="docs/images/landscape.png"><img src="docs/images/landscape.png" width="69%" alt="Landscape player with the timeline and danmaku switch visible"></a>
+  <a href="docs/images/pocketview.gif"><img src="docs/images/pocketview.gif" width="100%" alt="Scroll down to switch from a portrait video to a landscape video. The window resizes smoothly. Collapse it to pause and mute, click the floating button to resume, then scroll up to return to portrait."></a>
 </p>
 
-<p align="center"><sub>Actual windows showing a locally generated video and sample comments. The app interface is in Chinese.</sub></p>
+<p align="center"><sub>Recorded in Edge with two original sample videos. We added pointer cues and slowed down some transitions. The app interface is in Chinese.<br>
+  Screenshots　<a href="docs/images/portrait.png">Portrait</a> · <a href="docs/images/landscape.png">Landscape</a> · <a href="docs/images/ball.png">Floating button</a>
+</sub></p>
 
 ## Install
 

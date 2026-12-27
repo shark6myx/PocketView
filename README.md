@@ -1,8 +1,6 @@
-<p align="center"><img src="extension/icon128.png" width="68" alt="随看图标"></p>
-
 <h1 align="center">随看 · PocketView</h1>
 
-<p align="center">把 Edge 里正在播放的抖音或 B 站视频放到桌面一角。<br>滚轮换片，横竖自适应，点一下收成静音悬浮球。</p>
+<p align="center">把 Edge 里的抖音或 B 站视频放在桌面一角，点一下就能收成静音悬浮球。</p>
 
 <p align="center">
   <a href="https://github.com/shark6myx/PocketView/releases/download/v0.4.1/PocketView-0.4.1.exe"><strong>下载 Windows 版 v0.4.1</strong></a>　·　
@@ -11,12 +9,12 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/portrait.png"><img src="docs/images/portrait.png" width="22%" alt="竖屏小窗，顶部可回到网页或收起，弹幕避开按钮"></a>
-  &nbsp;
-  <a href="docs/images/landscape.png"><img src="docs/images/landscape.png" width="69%" alt="横屏小窗，底部显示播放进度和弹幕开关"></a>
+  <a href="docs/images/pocketview.gif"><img src="docs/images/pocketview.gif" width="100%" alt="向下滚动切换视频，小窗从竖屏平滑变为横屏。点收起后暂停并静音，点击悬浮球恢复播放，向上滚动回到竖屏。"></a>
 </p>
 
-<p align="center"><sub>实际小窗截图，使用本地示例视频和弹幕。点击图片可放大。</sub></p>
+<p align="center"><sub>用两段原创示例视频在 Edge 中实录。为方便看清操作，添加了鼠标提示并放慢了部分转场。<br>
+  查看截图　<a href="docs/images/portrait.png">竖屏</a> · <a href="docs/images/landscape.png">横屏</a> · <a href="docs/images/ball.png">悬浮球</a>
+</sub></p>
 
 ## 先用起来
 
@@ -53,13 +51,8 @@ Get-FileHash -Algorithm SHA256 .\PocketView-0.4.1.exe
 | 播放与暂停 | 单击画面，或使用底部播放键。可拖进度、切换静音 |
 | 显示弹幕 | 移到底部点 **弹幕关**。弹幕来自当前播放器，换片后会重新绑定 |
 | 收起并静音 | 点 **收起**、按 **Esc** 或 **Ctrl + Alt + H**。仅暂停和静音当前标签页 |
-| 恢复 | 点悬浮球或再按 **Ctrl + Alt + H**。保留收起前的暂停和静音状态 |
+| 恢复 | 点悬浮球或再按 **Ctrl + Alt + H**。保留收起前的暂停和静音状态。悬浮球也可以拖动和贴边 |
 | 回到网页 | 点 **回网页** 或按 **Alt + Shift + V**。直接按 **Alt + F4** 会关闭原标签页 |
-
-<p align="center">
-  <img src="docs/images/ball.png" width="68" alt="暂停并静音的桌面悬浮球">
-  <br><sub>悬浮球可以拖动和贴边，单击回到原来的小窗。</sub>
-</p>
 
 - **画面随视频变化**。横竖切换时约用三分之一秒平滑调整，过渡中临时居中裁切。屏幕刷新率达到 120 Hz 时动画目标为 120 帧/秒，其余为 60 帧/秒。视频自身帧率不变。
 - **细边框**。隐藏网页滚动条，四条直边按 1 个物理像素绘制。弹幕顶部预留空间，菜单展开时首行自动让开。[看首行弹幕](docs/images/comments.png) · [看纯画面](docs/images/clean.png)
