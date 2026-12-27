@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "随看 · Edge 小窗",
+  "description": "将当前抖音或哔哩哔哩视频移到桌面。收起时暂停并静音，展开时恢复原播放状态。",
+  "version": "0.4.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4vpa9EV2s8mzHgUvc2RfB/f835lcrXpftjGfVp8tWTGNWuqUCuE5i+AVFu0FddDk1ba066eWCutwM07lnOIx0AQMTt1xRLcE3V3cRAgnC29iGSUNBFdJTqfX3CvzRq8jY9UqXPT+SaVr8FtVsBOYCgSGFeXAqxZpu9d4ORKbjxlk097HCjx1bRtLbHhMDPLBjGh+3MTFnM5ZWW8y1bVI7wIKw3XhvwFMxdP/AcleBIejV11Jt0IPt4vPwnGrz3PhutGcSLEOABMsxBJCJ1Xv8DdRk/5Pd0Vbmdw3zFLsDMtqjLBqcgU3pbMlxAv/IwdaKncHsryY3JkcVUUzzlqadwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "nativeMessaging"
+  ],
+  "action": {
+    "default_title": "随看 · 切换小窗 (Alt+Shift+V)",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      }
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

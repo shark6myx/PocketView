@@ -1,0 +1,17 @@
+name: 功能建议 · Feature request
+description: 描述一个希望随看改进的使用场景
+labels: [enhancement]
+body:
+  - type: textarea
+    id: scene
+    attributes:
+      label: 你在什么情境下需要这个功能？
+      description: 可注明站点、屏幕尺寸、使用的快捷键或鼠标操作。
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 你希望怎样操作，看到什么效果？
+    validations:
+      required: true

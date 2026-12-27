@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+# Keep the exact bytes of the extension payload embedded in the Windows release.
+extension/*.js -text diff whitespace=trailing-space,space-before-tab,cr-at-eol
+extension/manifest.json -text diff

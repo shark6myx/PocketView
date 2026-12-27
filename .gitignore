@@ -1,0 +1,29 @@
+# Native builds, generated test copies and developer state
+/build/
+/dist/
+/.vs/
+/.vscode/
+/.idea/
+/node_modules/
+/.venv/
+__pycache__/
+*.py[cod]
+*.user
+*.suo
+*.tmp
+*.log
+*.exe
+*.pdb
+*.zip
+*.pem
+*.pfx
+*.key
+.env
+.env.*
+Thumbs.db
+.DS_Store
+
+# Keep local screenshots and draft notes out of releases.
+/docs/*.png
+/docs/验证*.md
+/docs/README-本地*.md

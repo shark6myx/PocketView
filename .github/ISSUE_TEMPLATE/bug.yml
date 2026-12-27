@@ -1,0 +1,44 @@
+name: 问题反馈 · Bug report
+description: 反馈播放、弹幕、窗口或安装问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请勿提交登录凭据、Cookie、完整个人路径或带有隐私信息的截图。请先检查是否已有相同问题。
+  - type: input
+    id: version
+    attributes:
+      label: 随看版本
+      placeholder: 0.4.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows、Edge 版本和显示设置
+      placeholder: Windows 11，Edge 版本，125% 系统缩放，100% 网页缩放，144 Hz
+  - type: dropdown
+    id: page
+    attributes:
+      label: 出现问题的位置
+      options:
+        - 抖音推荐流
+        - 抖音视频详情页
+        - 哔哩哔哩
+        - 安装、更新或移除
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请说明视频方向、鼠标所在位置、操作顺序以及发生频率。可附不带跟踪参数的公开视频链接。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期效果与实际表现
+    validations:
+      required: true
