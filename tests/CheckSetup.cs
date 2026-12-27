@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 class CheckSetup {
     [STAThread] static void Main(string[] args) {
-        var assembly=Assembly.LoadFrom(Path.GetFullPath("dist/PocketView-0.4.1.exe"));
+        var assembly=Assembly.LoadFrom(Path.GetFullPath("dist/PocketView-0.4.2.exe"));
         if(assembly.GetManifestResourceNames().Length!=Directory.GetFiles("extension").Length)
             throw new Exception("Unexpected embedded resource count");
         foreach(string file in Directory.GetFiles("extension")) {

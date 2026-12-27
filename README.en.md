@@ -3,7 +3,7 @@
 <p align="center">Watch Douyin or Bilibili in a floating Edge window. Collapse it to pause and mute the tab.</p>
 
 <p align="center">
-  <a href="https://github.com/shark6myx/PocketView/releases/download/v0.4.1/PocketView-0.4.1.exe"><strong>Download for Windows · v0.4.1</strong></a> ·
+  <a href="https://github.com/shark6myx/PocketView/releases/download/v0.4.2/PocketView-0.4.2.exe"><strong>Download for Windows · v0.4.2</strong></a> ·
   <a href="https://github.com/shark6myx/PocketView/releases/latest">Release notes and checksums</a> ·
   <a href="README.md">简体中文</a>
 </p>
@@ -12,7 +12,7 @@
   <a href="docs/images/pocketview.gif"><img src="docs/images/pocketview.gif" width="100%" alt="Scroll down to switch from a portrait video to a landscape video. The window resizes smoothly. Collapse it to pause and mute, click the floating button to resume, then scroll up to return to portrait."></a>
 </p>
 
-<p align="center"><sub>Recorded in Edge with two original sample videos. We added pointer cues and slowed down some transitions. The app interface is in Chinese.<br>
+<p align="center"><sub>Recorded in Edge with v0.4.2 and two original sample videos. We added pointer cues and slowed down some transitions. The app interface is in Chinese.<br>
   Screenshots　<a href="docs/images/portrait.png">Portrait</a> · <a href="docs/images/landscape.png">Landscape</a> · <a href="docs/images/ball.png">Floating button</a>
 </sub></p>
 
@@ -20,7 +20,7 @@
 
 PocketView uses desktop Microsoft Edge on Windows. One EXE includes the native helper and the unpacked Edge extension. It installs for the current user.
 
-1. Download [PocketView-0.4.1.exe](https://github.com/shark6myx/PocketView/releases/download/v0.4.1/PocketView-0.4.1.exe). The build is unsigned. To check the file, run `Get-FileHash -Algorithm SHA256 .\PocketView-0.4.1.exe` in PowerShell and compare it with `SHA256SUMS.txt` from the same release.
+1. Download [PocketView-0.4.2.exe](https://github.com/shark6myx/PocketView/releases/download/v0.4.2/PocketView-0.4.2.exe). The build is unsigned. To check the file, run `Get-FileHash -Algorithm SHA256 .\PocketView-0.4.2.exe` in PowerShell and compare it with `SHA256SUMS.txt` from the same release.
 2. Run the EXE and select **准备并复制路径** to prepare the files and copy the extension path. [View setup](docs/images/setup.png)
 3. Open `edge://extensions/`. Enable **Developer mode**, choose **Load unpacked**, paste the path and select the folder. The default location is `%LOCALAPPDATA%\PocketView\extension`.
 4. Pin 随看 to the toolbar. Play a video on Douyin or Bilibili, exit fullscreen or browser picture-in-picture, then click the extension or press **Alt + Shift + V**.
@@ -37,7 +37,7 @@ PocketView uses desktop Microsoft Edge on Windows. One EXE includes the native h
 | Restore | Click the [floating button](docs/images/ball.png) or press **Ctrl + Alt + H**. The original pause and mute states are preserved. |
 | Return to Edge | Hover near the top and select **回网页**, or press **Alt + Shift + V**. **Alt + F4** closes the original tab. |
 
-Hover in the middle for a [clear picture](docs/images/clean.png). The window follows changes in video orientation with a brief center crop during transitions. Animation targets 120 fps on displays reporting at least 120 Hz and 60 fps otherwise. The video keeps its own frame rate.
+Hover in the middle for a [clear picture](docs/images/clean.png). The window briefly center-crops the video as it changes shape. It draws the image and rounded edges together to prevent dark seams. [See the before and after frames](docs/verification.md). Animation targets 120 fps on displays reporting at least 120 Hz and 60 fps otherwise. The video keeps its own frame rate.
 
 ## Updating and removing
 
@@ -47,7 +47,7 @@ Return the video to Edge first. To update, run the new EXE and select **更新�
 
 One active tab is supported at a time. Full page navigation ends the session. Sign-in prompts and site changes may affect scrolling or comments. Live streams, cross-origin embeds and protected media have limited testing. If native features are missing, repeat the update steps and check that Edge allows local extensions.
 
-The extension requests `activeTab`, `scripting`, `storage` and `nativeMessaging`. It runs on supported HTTPS pages after user activation. It keeps session state in `chrome.storage.session`. The helper registers under `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\local.pocketview.bridge`. PocketView does not upload video frames, comments or cookies. A transition can temporarily retain a frame in memory. The app does not save it to disk.
+The extension requests `activeTab`, `scripting`, `storage` and `nativeMessaging`. It runs on supported HTTPS pages after user activation. It keeps session state in `chrome.storage.session`. The helper registers under `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\local.pocketview.bridge`. PocketView does not upload video frames, comments or cookies. During resizing, the helper requests preview frames only from the attached Edge window and keeps them in memory. If a complete frame is unavailable in time, it resizes directly.
 
 ## Build
 

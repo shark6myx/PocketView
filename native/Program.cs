@@ -12,7 +12,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("随看 · Edge 小窗")]
 [assembly: AssemblyCompany("PocketView")]
 [assembly: AssemblyProduct("PocketView")]
-[assembly: AssemblyVersion("0.4.1.0")]
+[assembly: AssemblyVersion("0.4.2.0")]
 namespace PocketView {
     static class Program {
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -78,7 +78,7 @@ namespace PocketView {
         Label status;
         public Setup() {
             using(Graphics g=CreateGraphics()) scale=g.DpiX/96f;
-            Text="随看  ·  PocketView 0.4.1";
+            Text="随看  ·  PocketView 0.4.2";
             Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             FormBorderStyle=FormBorderStyle.FixedSingle;
             MaximizeBox=false;

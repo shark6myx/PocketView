@@ -92,6 +92,7 @@ async function run(){
       assert.equal(await w.evaluate(()=>animations.length),before+1);
       assert.equal(stats.target,stats.refresh>=120?120:60);
       assert.ok(stats.updates>=stats.target/4);
+      assert.ok(stats.sources>1,'The preview received fresh Edge frames');
       assert.ok(seq.length>0 && seq.length<=3,'Single Edge resize after preview');
       for(let i=1;i<seq.length;i++){
         const sign=direction?1:-1;
@@ -124,7 +125,13 @@ async function run(){
         for(let i=1;i<=18;i++) {await p.mouse.move(startX+(onLeft?i:-i)*6,height/2);await sleep(12)}
         await p.mouse.up();
       };
-      for(const turn of ['wide','tall','drag']) {
+      const reverse=()=>p.evaluate(()=>{
+        flip(true);draw();
+        setTimeout(()=>{flip(false);draw()},240);
+      });
+      for(const turn of ['wide','tall','reverse','drag']) {
+        console.log('Check motion',turn);
+        const before=await w.evaluate(()=>animations.length);
         const opts=['tests/frames.py',turn];
         if(process.env.TEST_FLASH==='sample') opts.push('--preview');
         if(process.env.TEST_FLASH==='verify') opts.push('--verify');
@@ -132,12 +139,19 @@ async function run(){
         let action;
         child.stdout.on('data',buf=>{
           console.log(buf.toString());
-          if(buf.toString().includes('READY')) action=turn==='drag'?drag():p.evaluate(r=>{flip(r);draw()},turn==='wide');
+          if(buf.toString().includes('READY')) action=turn==='drag'?drag():turn==='reverse'?reverse():
+            p.evaluate(r=>{flip(r);draw()},turn==='wide');
         });
         assert.equal(await new Promise(resolve=>child.on('close',resolve)),0);
         await action;
-        if(turn!=='drag') console.log(await w.evaluate(()=>animations.at(-1)));
+        if(turn!=='drag') {
+          const stats=await w.evaluate(()=>animations.at(-1));
+          console.log(stats);
+          assert.equal(await w.evaluate(()=>animations.length),before+1);
+          assert.ok(stats.sources>1 && stats.updates>=stats.target/4);
+        }
         const done=borders();
+        if(turn==='reverse') assert.ok(done.clip.every((x,i)=>Math.abs(x-start.clip[i])<5));
         if(turn==='drag') assert.ok(done.clip[2]-done.clip[0]>start.clip[2]-start.clip[0]+90);
       }
       await w.evaluate(()=>queue(()=>returnToBrowser(state)));
@@ -147,7 +161,7 @@ async function run(){
     await checkZone(pw*.5,4,[true,false]);
     await checkZone(pw*.5,ph-31,[false,true]);
     await checkZone(pw*.5,ph*.5,[false,false]);
-    borders('clean041');
+    borders('clean042');
     await p.mouse.click(pw*.5,ph*.5);
     await checkZone(pw*.5,ph*.45,[false,false]);
     assert.ok(await p.evaluate(()=>movie.paused));
@@ -157,14 +171,14 @@ async function run(){
     assert.deepEqual(await comment(),[false,false]);
     await press();assert.deepEqual(await comment(),[true,true]);
     await checkZone(92,25,[true,false]);
-    borders('portrait041');
+    borders('portrait042');
     await trace(true);borders();
     const [width,height]=await dim();
     await checkZone(width-46,27,[true,false]);
     await checkZone(width*.5,height*.5,[false,false]);
-    borders('comments041');
+    borders('comments042');
     await checkZone(width*.65,height-33,[false,true]);
-    borders('landscape041');
+    borders('landscape042');
     await trace(false);borders();
     await press();assert.deepEqual(await comment(),[false,false]);
     await p.evaluate(()=>{samples.length=0;flip(true);setTimeout(()=>flip(false),240)});
@@ -186,7 +200,27 @@ async function run(){
     await stretch('s',48,16/9);await stretch('s',-48,16/9);
     await p.evaluate(()=>{flip(true);canvas.width=720;draw()});await sleep(620);
     await stretch('w',44,1);await stretch('w',-44,1);
+    // Emulate an Edge render that never supplies the expected border. The
+    // host must fall back to a single resize and leave the real player usable.
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    const setRim=color=>w.evaluate(async color=>chrome.scripting.executeScript({
+      target:{tabId:state.tab},args:[color],func:color=>{
+        const root=chrome.dom.openOrClosedShadowRoot(document.getElementById('pocketview-toolbar'));
+        root.querySelector('.rim').style.borderColor=color;
+      }
+    }),color);
+    const beforeFallback=await w.evaluate(()=>animations.length);
+    await setRim('#345678');await sleep(120);
+    try {
+      await p.evaluate(()=>{flip(false);draw()});await sleep(820);
+      const [x,y]=await dim();
+      assert.ok(Math.abs(x/y-9/16)<.025);
+      assert.equal(await w.evaluate(()=>animations.length),beforeFallback);
+    } finally {await setRim('')}
+    await sleep(150);borders();
     await press();assert.deepEqual(await comment(),[true,true]);
+    await trace(true);borders();
+    console.log('PASS missing preview fallback and recovery');
     await w.evaluate(()=>queue(()=>returnToBrowser(state)));await sleep(300);
     assert.deepEqual(await comment(),[false,false]);
     assert.equal(await p.evaluate(()=>document.querySelector('.bpx-player-row-dm-wrap').hasAttribute('popover')),false);

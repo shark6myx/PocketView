@@ -19,9 +19,7 @@ namespace PocketView {
         [DllImport("user32.dll")] static extern int SetWindowRgn(IntPtr h,IntPtr region,bool draw);
         [DllImport("user32.dll")] static extern int GetWindowRgn(IntPtr h,IntPtr region);
         [DllImport("user32.dll")] static extern int GetWindowRgnBox(IntPtr h,out RECT r);
-        [DllImport("gdi32.dll")] static extern IntPtr CreateRoundRectRgn(int l,int t,int r,int b,int ew,int eh);
         [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int l,int t,int r,int b);
-        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h,int attr,out int value,int size);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
 
@@ -30,12 +28,12 @@ namespace PocketView {
         bool held, clipped, savedRegion, dirty, released;
         Rectangle crop,lastView,dragOuter,dragView;
         int dragDpi, attempts, cropDpi;
-        const int RimPixels=1;
         readonly FrameClock motion;
         int monitorHz, successfulMoves;
         Rectangle fromView,toView;
         double dragRatio;
         int lastDrag;
+        bool skipDragPreview;
         int longSide,alignTicks;
         readonly Dictionary<int,int> effects=new Dictionary<int,int>();
         // Windows 11 的云母背景和高亮描边由 DWM 单独绘制，不受窗口区域裁剪。
@@ -120,7 +118,7 @@ namespace PocketView {
                 savedRegion=true;
             }
             int d=Diameter(dpi);
-            IntPtr rgn=CreateRoundRectRgn(view.Left,view.Top,view.Right+1,view.Bottom+1,d,d);
+            IntPtr rgn=Shape(view,d);
             if(rgn==IntPtr.Zero) return;
             // 成功后区域的所有权归 Windows。失败时仍归本进程。
             if(SetWindowRgn(target,rgn,true)==0) {DeleteObject(rgn);return;}
@@ -156,7 +154,7 @@ namespace PocketView {
                 if(!msg.TryGetValue("mode",out mode) || !System.Text.RegularExpressions.Regex.IsMatch(mode,@"\A(move|n|s|e|w|nw|ne|se|sw)\z")) return;
                 motion.Stop();EndSurface();alignTicks=0;
                 dragOuter=RectOf(target);dragView=Content(dragOuter);
-                dragDpi=Dpi;
+                dragDpi=Dpi;skipDragPreview=false;
                 dragMode=dragView.IsEmpty?null:mode;
                 string raw;int ratio;
                 dragRatio=msg.TryGetValue("ratio",out raw) && int.TryParse(raw,out ratio) && ratio>=25000 && ratio<=400000
@@ -194,12 +192,12 @@ namespace PocketView {
             fromView=restart?displayed:v;
             monitorHz=FrameClock.Refresh(display.DeviceName);
             successfulMoves=0;
-            if(!BeginSurface(fromView,goal) || instant) {
+            if(!BeginSurface(fromView) || instant) {
                 if(surface!=null) Present(goal);
                 ResizeBehind(outer,v,goal,goal,false);Align();return;
             }
             ResizeBehind(outer,v,goal,fromView,true);
-            if(surface==null || link==IntPtr.Zero || !SameWindow()) {EndSurface();return;}
+            if(surface==null || frames==null || !SameWindow()) {EndSurface();return;}
             // Edge 在非整数缩放下会把实际内容区四舍五入一两个像素。
             toView=lastView;
             motion.Start(monitorHz);
@@ -212,11 +210,12 @@ namespace PocketView {
             double k=t*t*(3-2*t);
             int x=Interpolate(fromView.X,toView.X,k),y=Interpolate(fromView.Y,toView.Y,k);
             int w=Interpolate(fromView.Width,toView.Width,k),h=Interpolate(fromView.Height,toView.Height,k);
-            if(Present(new Rectangle(x,y,w,h))) successfulMoves++;
+            if(!Present(new Rectangle(x,y,w,h))) {motion.Stop();EndSurface();Align();return;}
+            successfulMoves++;
             if(t>=1) {
                 double elapsed=motion.Milliseconds;
                 var stats=new {op="animation",refresh=monitorHz,target=FrameClock.Target(monitorHz),
-                    ticks=motion.Updates,updates=successfulMoves,ms=Math.Round(elapsed,2),still=buffered};
+                    ticks=motion.Updates,updates=successfulMoves,ms=Math.Round(elapsed,2),sources=frames.Count};
                 motion.Stop();EndSurface();Align();Send(stats);
             }
         }
@@ -229,8 +228,8 @@ namespace PocketView {
                 Rectangle area=Screen.FromRectangle(dragView).WorkingArea;
                 next=Aspect.Resize(dragView,area,dragDpi,dragRatio,dragMode,dx,dy);
                 lastDrag=Environment.TickCount;
-                if(surface==null && next!=dragView) BeginSurface(dragView,area);
-                if(surface!=null) Present(next);
+                if(!skipDragPreview && surface==null && next!=dragView) skipDragPreview=!BeginSurface(dragView);
+                if(surface!=null && !Present(next)) {EndSurface();skipDragPreview=true;}
                 if(finish) ResizeBehind(dragOuter,dragView,next,next,false);
                 return;
             }

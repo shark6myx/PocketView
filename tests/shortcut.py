@@ -27,7 +27,7 @@ else:
     buf=ct.create_unicode_buffer(4096)
     size=ct.c_ulong(len(buf))
     ok=ct.windll.kernel32.QueryFullProcessImageNameW(ct.c_void_p(int(process)),0,buf,ct.byref(size))
-    if not ok or not os.path.samefile(buf.value,'dist/PocketView-0.4.1.exe'):
+    if not ok or not os.path.samefile(buf.value,'dist/PocketView-0.4.2.exe'):
         raise SystemExit('Not the test executable')
     win32gui.PostMessage(handle,0x312,1,3 | ord('H')<<16)
     print('Sent WM_HOTKEY to PocketView')

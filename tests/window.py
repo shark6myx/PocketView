@@ -14,7 +14,7 @@ def check_ball(h):
     handle=api.OpenProcess(0x1000,False,pid)
     buf=ct.create_unicode_buffer(4096)
     n=ct.c_ulong(len(buf))
-    return ct.windll.kernel32.QueryFullProcessImageNameW(ct.c_void_p(int(handle)),0,buf,ct.byref(n)) and os.path.samefile('dist/PocketView-0.4.1.exe',buf.value)
+    return ct.windll.kernel32.QueryFullProcessImageNameW(ct.c_void_p(int(handle)),0,buf,ct.byref(n)) and os.path.samefile('dist/PocketView-0.4.2.exe',buf.value)
 def child(h,_):
     if win.IsWindowVisible(h) and win.GetClassName(h)=="Chrome_RenderWidgetHostHWND":
         children.append(win.GetWindowRect(h))
@@ -77,7 +77,7 @@ if arg=='pixels':
     bg=None
     try:
         if shot:
-            assert shot in ('portrait041','clean041','landscape041','comments041')
+            assert shot in ('portrait042','clean042','landscape042','comments042')
             wc=win.WNDCLASS()
             wc.lpszClassName='PV-Sample-Backdrop'
             wc.hbrBackground=win.CreateSolidBrush(api.RGB(239,243,247))

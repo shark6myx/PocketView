@@ -9,7 +9,7 @@ $created = $false
 try {
     if (Test-Path $hostKey) { throw 'Existing registration found. This test will not change it.' }
     $hostFile = Join-Path $PWD 'build\test-host.json'
-    $exePath = (Resolve-Path .\dist\PocketView-0.4.1.exe).Path
+    $exePath = (Resolve-Path .\dist\PocketView-0.4.2.exe).Path
     $spec = @{
         name=$testName
         description='PocketView integration test'

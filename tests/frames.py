@@ -1,4 +1,4 @@
-"""Check a burst of local fixture frames for extraneous bright pixels during a rotation."""
+"""Check actual desktop frames for flashes, gaps, and dark seams in a solid video."""
 import ctypes as ct,time,sys
 import win32gui as win, win32ui as ui,win32api as api,win32con as con
 from PIL import Image
@@ -14,7 +14,9 @@ assert len(found)==1
 h=found[0]
 l,t,r,b=win.GetWindowRect(h)
 area=api.GetMonitorInfo(api.MonitorFromWindow(h,2))['Work']
-side=round((910 if sys.argv[1]=="drag" else 680)*u.GetDpiForWindow(h)/96)
+dpi=u.GetDpiForWindow(h)
+corner=round(32*dpi/96)
+side=round((910 if sys.argv[1]=="drag" else 680)*dpi/96)
 x=area[0] if l+r<area[0]+area[2] else area[2]-side
 y=max(0,(t+b)//2-side//2+40)
 # Put a solid, non-activating backdrop immediately underneath this test popup only.
@@ -46,7 +48,8 @@ frames=[]
 try:
     print('READY',flush=True)
     start=time.perf_counter()
-    while time.perf_counter()-start<.7 and len(frames)<135:
+    duration=1.05 if sys.argv[1]=='reverse' else .7
+    while time.perf_counter()-start<duration and len(frames)<190:
         dest.BitBlt((0,0),(side,side),src,(x,y),con.SRCCOPY|0x40000000)
         frames.append((int((time.perf_counter()-start)*1000),bitmap.GetBitmapBits(True)))
         time.sleep(.002)
@@ -56,6 +59,9 @@ finally:
     dest.DeleteDC()
     win.ReleaseDC(0,dc)
 out=[]
+gaps=[]
+min_green=255
+missing_rim=[]
 for i,(ms,data) in enumerate(frames):
     a=np.frombuffer(data,dtype=np.uint8).reshape(side,side,4)
     # Both test backgrounds and the generated solid video have a low red channel.
@@ -68,6 +74,23 @@ for i,(ms,data) in enumerate(frames):
     area=int(((a[:,:,1]>88)&fg).sum())
     coverage=area/max(1,int(fg.sum()))
     out.append((i,ms,count,box,area,round(coverage*100,2)))
+    if not box or min(box[2]-box[0],box[3]-box[1])<=2*corner:
+        gaps.append((i,ms,box,'missing frame'))
+        continue
+    # Total area can exceed 97% even with a visible gap. Check every row and
+    # column of the #008c91 video, including the pixels next to the 1 px rim.
+    x0,y0,x1,y1=box
+    green=a[y0:y1+1,x0:x1+1,1]
+    rows=green[:,corner:-corner].mean(axis=1)
+    cols=green[corner:-corner,:].mean(axis=0)
+    if max(rows[0],rows[-1],cols[0],cols[-1])>45:
+        missing_rim.append((i,ms,box))
+    low=min(rows[1:-1].min(),cols[1:-1].min())
+    min_green=min(min_green,low)
+    if low<125:
+        gaps.append((i,ms,box,int(low),np.flatnonzero(rows[1:-1]<125)[:12].tolist(),
+                     np.flatnonzero(cols[1:-1]<125)[:12].tolist()))
+print('Seams',len(gaps),'missing rim',len(missing_rim),'lowest green',round(min_green,2),'examples',gaps[:2]+missing_rim[:2])
 print('Samples',len(frames),'frames with unexpected bright pixels',sum(r[2]>100 for r in out),'peak',max(r[2] for r in out))
 print('Brightest',sorted(out,key=lambda row:-row[2])[:3])
 print('Window motion',[(r[1],r[3]) for r in out[::max(1,len(out)//12)]])
@@ -83,6 +106,8 @@ if '--preview' in sys.argv:
         sheet.paste(frame,(j%4*290,j//4*290))
     sheet.save('build/frames-'+sys.argv[1]+'.png')
 if '--verify' in sys.argv:
+    assert not gaps, 'A row or column inside the video went dark'
+    assert not missing_rim, 'Missing outer rim'
     assert not any(r[2]>100 for r in out), 'Visible flash'
     assert len(set(r[3] for r in out))>5, 'Too few intermediate shapes'
     assert min(r[5] for r in out)>90, 'Background, black bars or missing video'

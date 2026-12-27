@@ -3,7 +3,7 @@
 <p align="center">把 Edge 里的抖音或 B 站视频放在桌面一角，点一下就能收成静音悬浮球。</p>
 
 <p align="center">
-  <a href="https://github.com/shark6myx/PocketView/releases/download/v0.4.1/PocketView-0.4.1.exe"><strong>下载 Windows 版 v0.4.1</strong></a>　·　
+  <a href="https://github.com/shark6myx/PocketView/releases/download/v0.4.2/PocketView-0.4.2.exe"><strong>下载 Windows 版 v0.4.2</strong></a>　·　
   <a href="https://github.com/shark6myx/PocketView/releases/latest">发布说明和校验文件</a>　·　
   <a href="README.en.md">English</a>
 </p>
@@ -12,7 +12,7 @@
   <a href="docs/images/pocketview.gif"><img src="docs/images/pocketview.gif" width="100%" alt="向下滚动切换视频，小窗从竖屏平滑变为横屏。点收起后暂停并静音，点击悬浮球恢复播放，向上滚动回到竖屏。"></a>
 </p>
 
-<p align="center"><sub>用两段原创示例视频在 Edge 中实录。为方便看清操作，添加了鼠标提示并放慢了部分转场。<br>
+<p align="center"><sub>v0.4.2 在 Edge 中播放两段原创示例视频的实录。已添加鼠标提示并放慢部分转场。<br>
   查看截图　<a href="docs/images/portrait.png">竖屏</a> · <a href="docs/images/landscape.png">横屏</a> · <a href="docs/images/ball.png">悬浮球</a>
 </sub></p>
 
@@ -20,7 +20,7 @@
 
 适用于 **Windows 桌面版 Microsoft Edge**。只需下载一个 EXE，内含本机程序和 Edge 扩展。首次使用需要手动加载扩展，之后点击工具栏图标即可。
 
-1. 运行 [PocketView-0.4.1.exe](https://github.com/shark6myx/PocketView/releases/download/v0.4.1/PocketView-0.4.1.exe)，点击 **准备并复制路径**。安装在当前用户目录，无需管理员权限。
+1. 运行 [PocketView-0.4.2.exe](https://github.com/shark6myx/PocketView/releases/download/v0.4.2/PocketView-0.4.2.exe)，点击 **准备并复制路径**。安装在当前用户目录，无需管理员权限。
 2. 打开 `edge://extensions/`，启用 **开发人员模式**，点击 **加载解压缩的扩展**。粘贴刚复制的路径，选择该文件夹。路径为 `%LOCALAPPDATA%\PocketView\extension`。
 3. 在 Edge 工具栏固定“随看”。打开抖音或哔哩哔哩视频，退出网页全屏或原生画中画，点击图标或按 **Alt + Shift + V**。
 
@@ -32,7 +32,7 @@
 当前提供未签名的本地开发版。请从本仓库的 [Releases](https://github.com/shark6myx/PocketView/releases) 获取文件。可在下载目录打开 PowerShell，将下面命令输出的哈希与同版本 `SHA256SUMS.txt` 比对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\PocketView-0.4.1.exe
+Get-FileHash -Algorithm SHA256 .\PocketView-0.4.2.exe
 ```
 
 如果电脑由组织管理且禁用了加载本地扩展，请先确认是否允许安装。
@@ -54,7 +54,7 @@ Get-FileHash -Algorithm SHA256 .\PocketView-0.4.1.exe
 | 恢复 | 点悬浮球或再按 **Ctrl + Alt + H**。保留收起前的暂停和静音状态。悬浮球也可以拖动和贴边 |
 | 回到网页 | 点 **回网页** 或按 **Alt + Shift + V**。直接按 **Alt + F4** 会关闭原标签页 |
 
-- **画面随视频变化**。横竖切换时约用三分之一秒平滑调整，过渡中临时居中裁切。屏幕刷新率达到 120 Hz 时动画目标为 120 帧/秒，其余为 60 帧/秒。视频自身帧率不变。
+- **画面随视频变化**。横竖切换约用三分之一秒，过渡中临时居中裁切。画面和圆角一起更新，避免分块接缝。[查看修复前后对比](docs/verification.md)。屏幕刷新率达到 120 Hz 时动画目标为 120 帧/秒，其余为 60 帧/秒。视频自身帧率不变。
 - **细边框**。隐藏网页滚动条，四条直边按 1 个物理像素绘制。弹幕顶部预留空间，菜单展开时首行自动让开。[看首行弹幕](docs/images/comments.png) · [看纯画面](docs/images/clean.png)
 - **保留网页会话**。移动原标签页，沿用网页的登录状态、播放器和播放进度。一次只管理一个视频页。
 
@@ -89,7 +89,7 @@ Get-FileHash -Algorithm SHA256 .\PocketView-0.4.1.exe
 
 扩展使用 `activeTab`、`scripting`、`storage` 和 `nativeMessaging`。点击入口后，只在支持的抖音和 B 站 HTTPS 页面注入脚本。扩展把会话状态保存在 `chrome.storage.session`。随看不上传视频、弹幕或 Cookie。
 
-过渡时可在内存中短暂保留小窗画面，换片时上一帧最多停留 1.1 秒。应用不会把这些帧写入文件。本机程序注册在当前用户的 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\local.pocketview.bridge`，不添加开机启动项。
+变形时，本机程序只向当前绑定的 Edge 小窗请求预览帧，临时保存在内存里。如果无法及时取得完整预览，小窗会直接切换到目标尺寸。换片等待新视频时，扩展最多保留上一帧 1.1 秒。应用不会把这些帧写入文件。本机程序注册在当前用户的 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\local.pocketview.bridge`，不添加开机启动项。
 
 ## 构建与参与
 

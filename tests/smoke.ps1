@@ -22,6 +22,11 @@ try {
     & .\build\AspectCases.exe
     if ($LASTEXITCODE -ne 0) { throw 'Geometry tests failed' }
 
+    & $compiler /nologo /codepage:65001 /out:build\FrameCases.exe /r:System.Drawing.dll native\FramePainter.cs tests\FrameCases.cs
+    if ($LASTEXITCODE -ne 0) { throw 'Could not compile the preview tests' }
+    & .\build\FrameCases.exe
+    if ($LASTEXITCODE -ne 0) { throw 'Preview pixels failed' }
+
     Get-ChildItem -LiteralPath extension,tests -Filter '*.js' -File | ForEach-Object {
         & node --check $_.FullName
         if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax error in $($_.Name)" }
